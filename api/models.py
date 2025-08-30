@@ -9,6 +9,22 @@ class Meal(models.Model):
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     title = models.CharField(max_length=100)
     description = models.TextField()
+
+    def number_of_ratings(self):
+        ratings = Rating.objects.filter(meal=self)
+        return len(ratings)
+
+    def average_rating(self):
+        sum = 0
+        ratings = Rating.objects.filter(meal=self)
+        for x in ratings :
+            sum += x.stars
+        
+        if len(ratings) > 0 :
+            return sum / len(ratings)
+        else:
+            return 0
+
     def __str__(self):
         return self.title
 
@@ -23,13 +39,13 @@ class Rating(models.Model):
 
 
 
-    
-    
+
+
     class Meta:
         unique_together = (('user', 'meal'),)
         indexes = [
             models.Index(fields=['user', 'meal']),
         ]
 
-    
+
 
